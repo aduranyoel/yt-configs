@@ -48,7 +48,16 @@ return {
           layout_strategy = 'horizontal',
           layout_config   = { horizontal = { preview_width = 0.55 } },
           file_ignore_patterns = { 'node_modules/', '%.git/' },
+          vimgrep_arguments = vim.list_extend(vim.deepcopy(require('telescope.config').values.vimgrep_arguments), {
+            '--hidden', '--glob', '!**/.git/**', '--glob', '!**/node_modules/**',
+          }),
           mappings = { i = { ['<Esc>'] = actions.close } },
+        },
+        pickers = {
+          find_files = {
+            hidden = true,
+            find_command = { 'rg', '--files', '--glob', '!**/.git/**', '--glob', '!**/node_modules/**' },
+          },
         },
         extensions = {
           ['ui-select'] = {

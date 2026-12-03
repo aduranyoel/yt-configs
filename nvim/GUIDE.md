@@ -14,6 +14,12 @@ Necesitás Neovim 0.11.3 o posterior, Git, Node.js con npm, ripgrep (`rg`) y un 
    :MasonInstall eslint-lsp
    :MasonInstall jdtls
    :MasonInstall sqls
+   :MasonInstall pyright ruff
+   :MasonInstall gopls goimports
+   :MasonInstall lua-language-server stylua
+   :MasonInstall marksman
+   :MasonInstall bash-language-server shfmt shellcheck
+   :MasonInstall angular-language-server@22.2.6 vue-language-server
    ```
 
 3. Cuando termine la instalación, volvé a abrir el archivo del proyecto. Si el servidor no se conecta, revisá `:checkhealth vim.lsp` en ese archivo y `:MasonLog` para errores de instalación.
@@ -28,16 +34,27 @@ El formato se ejecuta con `Space f`: en modo normal formatea el archivo y, en mo
 | HTML, CSS, SCSS, Less, JSON y JSONC | Prettier |
 | Java | google-java-format |
 | SQL y MySQL | sql-formatter |
+| Python | Ruff |
+| Go | goimports; gofmt como alternativa si falta goimports |
+| Lua | StyLua |
+| Markdown y MDX | Prettier |
+| Bash / scripts `.sh` | shfmt |
+| Angular HTML, Vue (`.vue`) y Next.js (`.js`, `.jsx`, `.ts`, `.tsx`) | Prettier |
 
 Los ejecutables se gestionan con Mason. Para instalarlos en otra máquina:
 
 ```vim
 :MasonInstall prettier google-java-format sql-formatter@15.9.0
+:MasonInstall ruff goimports stylua shfmt
 ```
 
 Conform busca el Prettier del proyecto cuando está disponible y respeta su configuración, como `.prettierrc`. Para SQL, podés definir el dialecto y el estilo en `.sql-formatter.json`; no hace falta una conexión a la base de datos para formatear. El tipo de archivo `mysql` usa el dialecto MySQL.
 
 Conform se carga al usar el atajo o `:ConformInfo`, que muestra los formateadores disponibles para el archivo actual. Si falta el ejecutable configurado y el LSP ofrece formato, se usa como alternativa.
+
+Ruff respeta `pyproject.toml` o `ruff.toml`; StyLua, `stylua.toml` o `.stylua.toml`; shfmt respeta `.editorconfig`. `goimports` también agrega imports resolubles y elimina los que no se usan al formatear. `gofmt` viene con Go y sirve como alternativa sin organizar imports.
+
+Los templates HTML de Angular se detectan como `htmlangular` dentro de su proyecto y usan el parser `angular` de Prettier. Los archivos `.vue` usan el parser de Vue, con sus bloques de template, script y estilos. Next.js conserva los formateadores de JavaScript y TypeScript. El formato sigue siendo manual con `Space f`.
 
 Para formatear los bloques modificados del archivo actual, usá `Space gf` en modo normal. Compara el buffer, incluidos los cambios sin guardar, con el índice de Git. Procesa las líneas agregadas o modificadas que todavía no están staged; omite las eliminaciones puras. El archivo debe estar seguido por Git.
 
@@ -49,11 +66,17 @@ Neovim usa **OneDark** con la variante `dark` al iniciar.
 
 La cabecera de cada split muestra su archivo. La barra de estado incluye el modo, la ruta, la rama Git, el símbolo en el que estás cuando el LSP lo informa, y la posición del cursor. Los iconos y separadores se ven con una fuente compatible con Nerd Font en el terminal.
 
+Cuando falta espacio, el recorte comienza por el principio de la ruta para dejar visible su parte final y dar espacio al blame y los demás indicadores. `<` marca el inicio del texto recortado; el ajuste se recalcula al cambiar el ancho del terminal.
+
 Las guías verticales muestran la indentación. Los servidores compatibles muestran tipos y nombres de parámetros junto al código. Usá `Space uh` para mostrar u ocultar esas anotaciones en el archivo actual.
 
 ## Abrir y navegar un proyecto
 
 Desde la raíz del repositorio, ejecutá `nvim .` para abrir el árbol o `nvim` para empezar con un buffer vacío. Telescope busca desde el directorio actual, que podés consultar con `:pwd`.
+
+Al seleccionar un archivo con `Enter`, el explorador permanece abierto y el foco pasa al archivo. Usá `Space e` para cerrar o volver a abrir el explorador cuando quieras.
+
+El explorador recuerda el último ancho que usaste, también después de cerrar y volver a abrir Neovim. Podés cambiarlo arrastrando su borde, con `Space h` / `Space l` mientras tenga el foco, o con `:NvimTreeResize 45` para usar 45 columnas. Se guarda una preferencia global en el directorio de estado de Neovim (`nvim-tree-width`); si no existe, empieza con 32 columnas. Se lee al cargar el explorador y se guarda al cambiar el ancho.
 
 | Atajo | Acción |
 | --- | --- |
@@ -69,6 +92,8 @@ Desde la raíz del repositorio, ejecutá `nvim .` para abrir el árbol o `nvim` 
 
 En Telescope, presioná `Enter` para abrir el resultado elegido y `Esc` para cerrar directamente el panel. `Ctrl+q` envía los resultados a quickfix, donde podés recorrerlos con `:cnext` y `:cprev`. Usá `:Telescope` para descubrir otros buscadores.
 
+`Space p` (y `Space fs`), `Space rg` y `Space P` incluyen archivos y carpetas ocultos, como `.github` o `.config`. Se excluyen `.git` y `node_modules` desde ripgrep para evitar recorrerlos. Se respetan `.gitignore` y los demás archivos de exclusión de ripgrep. Para buscar archivos ignorados puntualmente, usá `:Telescope find_files no_ignore=true`; las exclusiones de `.git` y `node_modules` se mantienen.
+
 ### Buscar y reemplazar
 
 - **Archivo actual con `Space rf`.** Escribí el texto que querés buscar, pulsá `→` para pasar al reemplazo y escribí el texto nuevo. Revisá la vista previa y pulsá `Enter`. En cada coincidencia, `y` reemplaza, `n` salta, `a` aplica las restantes y `q` termina. Guardá el archivo para escribir los cambios en disco.
@@ -79,9 +104,11 @@ En Telescope, presioná `Enter` para abrir el resultado elegido y `Esc` para cer
 
 En modo normal, al hacer clic en otra línea de la ventana de edición activa se guarda la posición anterior. Después de hacer clic en las líneas 10, 25 y 40, usá `Space -` para volver a 25 y 10, y `Space =` para avanzar. También podés retroceder con `Ctrl+o`. Cada ventana mantiene su propio historial, que podés consultar con `:jumps`.
 
+Los botones laterales **Atrás** y **Adelante** del mouse recorren el mismo historial en modo normal, conservando los atajos de teclado. Neovim los recibe como `X1Mouse` y `X2Mouse`; el terminal y el software del mouse deben enviarlos a la aplicación en vez de usarlos para sus propias acciones.
+
 ### Buffers, ventanas y pestañas
 
-La barra superior muestra los archivos abiertos. Hacé clic en el nombre para cambiar de archivo y en `×` para cerrarlo. Si ves `●`, hay cambios sin guardar. Al guardar, vuelve a aparecer `×`.
+La barra superior de buffers está desactivada. Bufferline conserva su configuración y su instalación: para reactivarlo, cambiá `cond = false` por `cond = true` en `lua/plugins/ui.lua` y reiniciá Neovim. Al reactivarlo, muestra los archivos abiertos y permite cambiar de archivo con un clic o cerrarlo con `×`; `●` indica cambios sin guardar.
 
 Una ventana muestra un buffer y una pestaña de Neovim agrupa ventanas.
 
@@ -89,10 +116,40 @@ Una ventana muestra un buffer y una pestaña de Neovim agrupa ventanas.
 | --- | --- |
 | Cambiar de buffer | `Tab` adelante, `Shift+Tab` atrás o `Space bf` para elegir |
 | Cerrar el buffer actual | `Space bd` |
+| Cerrar todos los buffers y dejar Neovim abierto | `Space ba` (`:%bd`, sin forzar cambios sin guardar) |
 | Volver a la última versión guardada y descartar los cambios sin guardar | `Space ur` o `:e!` |
 | Cambiar de pestaña | `gt` adelante, `gT` atrás |
 | Crear o cerrar una pestaña | `:tabnew` o `:tabclose` |
 | Cerrar la ventana actual | `Space q` |
+
+### Recuperar la sesión y usar tmux
+
+[persistence.nvim](https://github.com/folke/persistence.nvim) guarda automáticamente los archivos abiertos, pestañas, ventanas y posiciones al salir de Neovim. Al ejecutar `nvim` o `nvim .` desde el mismo directorio, restaura esa sesión. Cada directorio tiene su sesión; en la raíz de un repositorio también se distingue la rama Git. Si abrís un archivo explícito, por ejemplo `nvim Main.java`, se respeta ese archivo sin restaurar la sesión encima.
+
+Si Neovim ya estaba abierto cuando se agregó el plugin, ejecutá `:Lazy load persistence.nvim` para activar el guardado antes de salir.
+
+| Atajo | Acción |
+| --- | --- |
+| `Space Sr` | Restaurar la sesión del directorio actual |
+| `Space Ss` | Elegir una sesión guardada con Telescope |
+| `Space Sl` | Restaurar la última sesión guardada |
+| `Space Sd` | Desactivar el guardado de la sesión durante esta ejecución |
+| `Space td` | Desconectar el cliente de tmux y mantener Neovim abierto |
+
+La `S` es mayúscula. `Space Sd` no cierra Neovim ni guarda archivos; permite salir conservando la sesión guardada anterior. Si cerrás todos los buffers con `Space ba`, ese espacio de trabajo vacío también queda guardado. Las sesiones se almacenan en el directorio de estado de Neovim, normalmente `~/.local/state/nvim/sessions/`.
+
+La sesión conserva la disposición de los archivos; su contenido se lee de disco al restaurar. Guardá las ediciones con `Space w` o `:wall` antes de cerrar Neovim. Los cambios descartados con `:q!` o `:qa!` no se recuperan mediante Persistence.
+
+Para conservar Neovim ejecutándose, incluidas las ediciones sin guardar, usá tmux. Desde la carpeta del proyecto:
+
+```sh
+tmux new-session -A -s mi-proyecto
+nvim
+```
+
+`Space td`, o el atajo predeterminado de tmux `Ctrl+b` seguido de `d`, desconecta el terminal manteniendo la sesión en segundo plano. Volvé a ejecutar `tmux new-session -A -s mi-proyecto` para regresar al mismo Neovim. Esto conserva el proceso mientras el servidor de tmux siga vivo; después de reiniciar el equipo, Persistence permite recuperar los archivos guardados y su disposición.
+
+Tmux es opcional: la restauración de archivos funciona sin él. `Space td` avisa si Neovim no está dentro de tmux. La configuración no modifica los atajos globales ni las preferencias de tmux.
 
 ## Grabar y repetir macros
 
@@ -110,7 +167,7 @@ Para resaltar las referencias del símbolo en el archivo actual, poné el cursor
 
 Al detener el cursor sobre una palabra durante unos 300 ms, se resaltan sutilmente sus coincidencias completas en el archivo. El resaltado se limpia al mover el cursor, entrar en modo insertar o pulsar `Space n`.
 
-En modo insertar, usá `Ctrl+x Ctrl+o` para pedir sugerencias. También podés usar `Alt+Space`. El menú se abre automáticamente con los caracteres de activación del servidor, como `.` en TypeScript. Recorré las sugerencias con `Tab` y `Shift+Tab` y aceptá la seleccionada con `Enter`. En un snippet, `Tab` y `Shift+Tab` también mueven el cursor entre campos.
+En modo insertar, usá `Ctrl+L` para pedir sugerencias LSP. También podés usar la secuencia nativa `Ctrl+x Ctrl+o`. El menú se abre automáticamente con los caracteres de activación del servidor, como `.` en TypeScript. Recorré las sugerencias con `Tab` y `Shift+Tab` y aceptá la seleccionada con `Enter`; `Ctrl+E` cancela el menú. En un snippet, `Tab` y `Shift+Tab` también mueven el cursor entre campos.
 
 ### Imports y acciones de desarrollo
 
@@ -166,13 +223,29 @@ Para cambiar el formato de un texto, seleccioná con `v`, pulsá `Space C` y ele
 
 Para modificar coincidencias de texto en el mismo archivo, poné el cursor sobre una palabra y presioná `Ctrl+n` una vez por cada coincidencia que quieras seleccionar. También podés empezar con texto seleccionado en modo visual. Presioná `c`, escribí el reemplazo y pulsá `Esc` para terminar de insertar y otra vez para salir de Visual Multi.
 
-Usá `\\A` (dos barras invertidas y una A mayúscula) para seleccionar todas las coincidencias. Agregá un cursor en la línea de abajo con `Space mj` o `Ctrl+↓`, y en la de arriba con `Space mk` o `Ctrl+↑`. Para cambiar el nombre de un símbolo y sus referencias, usá `Space rn`.
+Usá `\\A` (dos barras invertidas y una A mayúscula) para seleccionar todas las coincidencias. Agregá un cursor en la línea de abajo con `Ctrl+Shift+Command+↓` en macOS o `Ctrl+Shift+Super+↓` en Linux/Windows; usá `↑` para la línea de arriba. Neovim identifica Command/Super con el modificador `D`. El terminal debe enviar la combinación completa al editor. `Space mj` y `Space mk` también agregan cursores abajo y arriba y sirven en terminales que no transmiten Command/Super. Para cambiar el nombre de un símbolo y sus referencias, usá `Space rn`.
+
+Al agregar cursores verticalmente, Visual Multi empieza en modo cursor: `w`, `e`, `b`, `h` y `l` mueven todos los cursores. Para seleccionar texto con todos, pulsá `Tab` y después el movimiento: `e` extiende hasta el final de la palabra y `w` hasta el inicio de la siguiente. Pulsá `Tab` otra vez para volver al modo cursor. Mientras Visual Multi está activo, este `Tab` tiene prioridad sobre el cambio de buffer.
+
+Para agregar cursores con el mouse, usá `Option+Shift+clic izquierdo` en macOS o `Alt+Shift+clic izquierdo` en Linux/Windows, desde modo normal. El primer clic inicia Visual Multi en esa posición y los siguientes agregan cursores donde hagas clic. Después podés usar `w` para moverlos, `Tab` y `e` para seleccionar hasta el final de la palabra y `c` para reemplazar las selecciones. El terminal debe enviar los modificadores a Neovim. El plugin también se carga bajo demanda al usar este atajo.
+
+En cmux/Ghostty, habilitá el envío de `Shift+clic` a las aplicaciones con esta opción en `~/.config/ghostty/config`:
+
+```ini
+mouse-shift-capture = always
+```
+
+Después, en cmux elegí **cmux → Reload Configuration**. También podés ejecutar `cmux reload-config` desde una terminal dentro de cmux. Por defecto, Ghostty reserva `Shift+clic` para su propia selección de texto; con esta opción las aplicaciones que capturan el mouse, como Neovim, reciben la combinación. El atajo de multicursor se usa después de pulsar `Esc`, en modo normal.
+
+Para seleccionar la palabra completa bajo cada cursor, usá `siw` (las tres teclas en secuencia). Después, `c` y el texto nuevo reemplazan todas las selecciones; `Esc` termina la inserción y otro `Esc` sale del multicursor. Usá `Tab` para extender selecciones en Visual Multi: `v` entra en el modo visual normal sobre el cursor activo.
 
 Con varias coincidencias seleccionadas, pulsá `Space C` y después `c` para camelCase, `s` para snake_case, `t` para Title Case, `P` para PascalCase o `-` para kebab-case. Cada selección se convierte por separado.
 
 ## Git
 
 Usá `Space G` desde un archivo del repositorio para abrir LazyGit. Desde ahí podés revisar cambios, preparar commits y gestionar ramas. Pulsá `q` para volver al editor.
+
+La fila seleccionada usa un fondo gris azulado oscuro para mantener el contraste con los colores de archivos, ramas y worktrees. La selección en paneles sin foco usa un fondo más tenue. Estos colores se definen en `lazygit.yml` y se aplican al LazyGit abierto desde Neovim.
 
 En el panel de archivos de LazyGit, `e` oculta la ventana de LazyGit y abre el archivo seleccionado como buffer en la ventana principal de Neovim. Desde el diff, también conserva la línea seleccionada. Volvé a LazyGit con `Space G`. `o` usa la aplicación asociada del sistema operativo.
 
@@ -182,14 +255,67 @@ Usá `:Git` para abrir Fugitive, `Space gd` para comparar el archivo actual con 
 
 Para comparar el archivo con otra rama, pulsá `Space gD` y escribí, por ejemplo, `develop` u `origin/develop`. `Tab` completa los nombres disponibles y `Enter` abre la comparación. `Esc` cancela.
 
+Para resolver conflictos en la vista diff del mergetool, ubicate en el archivo de trabajo (el panel central en la vista de tres columnas) y en el bloque que querés resolver. `Space gR` obtiene ese bloque de **REMOTE** y `Space gL` de **LOCAL/HEAD**. La última letra es mayúscula. Si el cursor está entre `<<<<<<<` y `>>>>>>>`, se obtiene el conflicto completo, incluidos sus marcadores; fuera de ellos se aplica `diffget` al bloque diff actual. También funcionan con las etapas 3 y 2 de una vista de conflictos de Fugitive. Usá `]c` y `[c` para recorrer los bloques y `Space w` para guardar después de revisarlos. Los atajos no guardan ni hacen stage.
+
+En un merge de `develop` hacia tu rama, REMOTE contiene `develop` y LOCAL/HEAD tu rama. En un rebase los papeles pueden cambiar: revisá los nombres y el contenido de los paneles. Los atajos toman el lado del diff, sin fijar una rama. Cada lado debe estar visible como buffer diff en la misma pestaña.
+
 En archivos de Git, la barra de estado muestra el autor y la fecha y hora del último cambio de la línea actual. `Sin commit` indica que la línea tiene cambios pendientes. Usá `Space gb` para mostrar u ocultar ese dato.
+
+## Bases de datos dentro de Neovim
+
+El cliente usa [Dadbod](https://github.com/tpope/vim-dadbod), [Dadbod UI](https://github.com/kristijanhusak/vim-dadbod-ui) y su complemento de autocompletado. Los tres se cargan al abrir el cliente con `Space D` o un comando `:DBUI…`. Iniciar Neovim o abrir un `.sql` normal no carga estos plugins. `:DB` carga solamente el núcleo si todavía no abriste la interfaz.
+
+1. Pulsá `Space D` para abrir el panel de conexiones.
+2. Pulsá `A` dentro del panel, o ejecutá `:DBUIAddConnection`, e ingresá la URL y un nombre para la conexión.
+3. Usá `Enter` u `o` para conectar y expandir la base. Elegí **New query** para escribir una consulta.
+4. Ejecutá con `Space de`. En modo normal ejecuta el contenido del buffer; en modo visual, solamente la selección. Los resultados aparecen en otra ventana.
+
+| Atajo | Acción |
+| --- | --- |
+| `Space D` | Abrir o cerrar el panel de bases de datos; `D` mayúscula |
+| `Space df` desde un SQL abierto | Elegir su conexión y mostrarlo en el panel, o revelar la conexión ya asignada |
+| `Space de` en una consulta vinculada | Ejecutar el buffer o la selección visual |
+| `Space dw` en una consulta temporal | Guardarla con un nombre para reutilizarla; incluí `.sql`, por ejemplo `usuarios-activos.sql` |
+| `Space dp` en una consulta vinculada | Editar los parámetros de la consulta |
+| `Ctrl+L` en modo insertar | Completar tablas y columnas de la conexión; `Tab` / `Shift+Tab` recorren y `Enter` acepta |
+
+Los atajos de consulta y el completado de Dadbod se aplican solamente a buffers vinculados a una conexión. No necesitás duplicar esa conexión en la configuración de `sqls`. Guardar con `:w` no ejecuta consultas ni formatea; el formato sigue siendo manual con `Space f`.
+
+Las conexiones agregadas y las consultas guardadas con `Space dw` quedan en `~/.local/share/db_ui/`. Las consultas nuevas son temporales hasta que las guardás con nombre o en una ruta propia.
+
+Dadbod necesita el cliente de consola correspondiente en el `PATH`:
+
+| Motor | URL de ejemplo | Cliente |
+| --- | --- | --- |
+| SQLite | `sqlite:/ruta/absoluta/demo.sqlite3` | `sqlite3` |
+| PostgreSQL | `postgresql://usuario@localhost:5432/base` | `psql` |
+| MySQL / MariaDB | `mysql://usuario@localhost:3306/base` | `mysql` |
+| BigQuery | `bigquery:proyecto:dataset` | `bq`, con autenticación configurada |
+
+Al agregar una conexión, usá la URI nativa, por ejemplo `mysql://usuario@localhost:3306/base`. Dadbod UI no normaliza el prefijo `jdbc:` y puede fallar con `DB: no adapter for jdbc`. Las opciones del driver Java también tienen que convertirse: `useSSL=false` equivale a `ssl-mode=DISABLED`, `useSSL=true` a `ssl-mode=PREFERRED` y `useUnicode=true` se puede expresar como `default-character-set=utf8mb4` en el cliente MySQL.
+
+En esta máquina están disponibles `sqlite3`, `bq` y el cliente MySQL de Homebrew. Al cargar el módulo de bases de datos, la configuración busca `mysql-client/bin` en las ubicaciones habituales de Homebrew si `mysql` no está en el `PATH`. PostgreSQL requiere instalar `psql` si vas a usarlo. Se verificaron las consultas, resultados y el completado con una base SQLite temporal; no se probaron conexiones a servicios externos.
 
 ## Flujos por lenguaje
 
+Los servidores arrancan solamente al abrir sus tipos de archivo. Los formateadores se ejecutan al pedir formato y Tree-sitter usa los parsers del buffer y sus lenguajes incrustados. Tener los demás lenguajes instalados ocupa disco, pero no inicia sus servidores ni ejecuta sus formateadores. Se reutilizan los plugins existentes.
+
 - **Node.js, TypeScript y React.** Abrí el proyecto desde la raíz e instalá sus dependencias. Un mismo servidor atiende `.js`, `.jsx`, `.ts` y `.tsx`, con el `tsconfig.json` o `jsconfig.json` del proyecto para resolver el entorno y los imports. `Space x` ejecuta el archivo JavaScript actual con Node. Para iniciar un proyecto React, corré su script habitual en la terminal integrada, que se abre con `Ctrl+\`.
+- **Angular.** Abrí la raíz del proyecto e instalá sus dependencias. `angularls` se activa en workspaces con `angular.json` o con `@angular/core` declarado en su `package.json`, también en proyectos Nx que lo declaran. Ofrece completado, diagnósticos y navegación entre componentes y templates HTML, incluidos los templates en línea. TypeScript se ocupa del código general y Angular del contexto del framework. Tree-sitter resalta los templates como `htmlangular`.
+- **Angular Universal / SSR.** Usa la misma integración de Angular y TypeScript para los componentes y las entradas del servidor (`server.ts`, `main.server.ts` y equivalentes). Las versiones modernas con `@angular/ssr` y las anteriores con `@nguniversal/*` usan las dependencias del proyecto. Para iniciar SSR, ejecutá el script que defina su `package.json` desde la terminal integrada.
+- **Vue 3.** Los archivos `.vue` activan `vue_ls` y `ts_ls` en modo híbrido: template y estilos en Vue, y JavaScript/TypeScript con `@vue/typescript-plugin`. Se usa el plugin del proyecto si está instalado o el que acompaña al servidor de Mason. Se reconocen proyectos que declaran `vue` o `@vue/compat`; instalá sus dependencias antes de abrirlos. El resaltado incluye `<script setup lang="ts">`, templates y SCSS.
+- **Next.js.** Reutiliza TypeScript, React, HTML/CSS y ESLint. Cuando el proyecto declara `next`, el servidor TypeScript carga el plugin oficial de ese proyecto para aportar diagnósticos y ayudas de App Router, páginas y componentes de servidor/cliente. Se respetan `tsconfig.json` y `jsconfig.json`; conservá la configuración habitual del proyecto, incluido `{"name":"next"}` en `compilerOptions.plugins` cuando corresponda. Para ejecutar la aplicación, usá su script habitual, como `npm run dev`, en la terminal integrada.
 - **ESLint.** Instalá ESLint como dependencia del proyecto y usá la configuración del repositorio. Cuando se conecte el servidor, `Space ef` aplica las correcciones automáticas disponibles.
 - **HTML, CSS y JSON.** Abrí archivos de estos tipos para activar sus servidores. Usá completado, diagnósticos y el formateador del proyecto desde los mismos atajos.
 - **Java.** Abrí un archivo del proyecto Maven o Gradle y dejá que JDTLS importe e indexe el proyecto la primera vez. Si se demora al iniciar, verificá que el JDK con el que arranca JDTLS sea 21 o posterior. En una clase de prueba de Maven, `Space jt` ejecuta esa clase desde el módulo que contiene su `pom.xml` con el comando `mvn`.
-- **SQL.** Abrí un archivo `.sql` después de instalar `sqls`. Si querés completar nombres de tablas y columnas con el esquema real, configurá una conexión en `~/.config/sqls/config.yml` o en `$XDG_CONFIG_HOME/sqls/config.yml` si usás ese directorio. [Configuración de sqls](https://github.com/sqls-server/sqls#db-configuration)
+- **SQL.** Abrí un archivo `.sql` después de instalar `sqls` para usar el servidor del lenguaje. Para consultar una base y completar con su esquema real, abrí Dadbod con `Space D` o vinculá el archivo con `Space df`. Si preferís el completado de esquema de `sqls` en archivos sin vincular a Dadbod, configurá su conexión por separado en `~/.config/sqls/config.yml`. [Configuración de sqls](https://github.com/sqls-server/sqls#db-configuration)
+- **Python.** Pyright ofrece completado, tipos, navegación y renombrado, con diagnósticos centrados en los archivos abiertos. Activá el entorno virtual antes de abrir Neovim o configurá el proyecto en `pyrightconfig.json` / `pyproject.toml`. Para cambiar el intérprete en la sesión, usá `:LspPyrightSetPythonPath /ruta/al/venv/bin/python`. Ruff se usa para el formato manual.
+- **Go.** Necesitás el toolchain de Go en el `PATH`. `gopls` reconoce `go.mod` y `go.work`, y atiende código, módulos, workspaces y plantillas Go. Usá `Space io` para organizar imports o `Space f` para organizar y formatear con `goimports`. Tree-sitter también resalta `go.sum`.
+- **Lua.** LuaLS ofrece completado, diagnósticos y navegación. En esta configuración de Neovim se agregan los tipos de su runtime sin indexar todos los plugins. Los demás proyectos pueden definir sus opciones en `.luarc.json` / `.luarc.jsonc`. El formato manual usa StyLua.
+- **Markdown / MDX.** Marksman ofrece navegación y referencias de enlaces y encabezados. Para trabajar con varios documentos, abrí la raíz del repositorio o agregá `.marksman.toml` en la raíz de tus notas. El resaltado incluye Markdown inline y el formato manual usa Prettier.
+- **JSON / JSONC.** Ya cuentan con `jsonls` para completado y validación, Tree-sitter para resaltado y Prettier para formato. Podés indicar un esquema mediante `$schema` en el documento.
+- **Bash.** Bash LSP ofrece completado y navegación en scripts `.sh`, `.bash` y archivos con shebang Bash. ShellCheck aporta diagnósticos a través del servidor y shfmt se usa al pedir formato.
 
 Usá `:Lazy profile` para revisar el costo de carga. Los plugins se declaran en `lua/plugins/`. Al sumar uno, elegí el comando, atajo, evento o tipo de archivo que activa la función.
+
+Las integraciones web reutilizan los plugins existentes. Angular solo inicia en sus workspaces y Vue al abrir `.vue`; los plugins de TypeScript para Vue y Next solo se agregan a sus respectivos proyectos. La instalación actual de Angular Language Server usa `22.2.6`, una versión publicada en npm; para un proyecto Angular de otra versión, instalá una versión compatible del servidor con `:MasonInstall angular-language-server@VERSION` y revisá las versiones de TypeScript y `@angular/language-service` del proyecto.

@@ -3,6 +3,15 @@
 local augroup = vim.api.nvim_create_augroup
 local autocmd = vim.api.nvim_create_autocmd
 
+-- Detect Angular templates before Lazy handles their first FileType event.
+vim.filetype.add({
+  extension = {
+    html = function(_, bufnr)
+      return require('config.web-frameworks').angular_root(bufnr) and 'htmlangular' or 'html'
+    end,
+  },
+})
+
 -- Highlight yanked text briefly
 augroup('YankHighlight', { clear = true })
 autocmd('TextYankPost', {

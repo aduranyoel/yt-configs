@@ -57,6 +57,8 @@ vim.cmd('cnoreabbrev tree NvimTreeToggle')
 -- Jump list navigation (cursor history)
 map('n', '<Leader>-', '<C-o>', { desc = 'Previous cursor position' })
 map('n', '<Leader>=', '<C-i>', { desc = 'Next cursor position' })
+map('n', '<X1Mouse>', '<C-o>', { desc = 'Previous cursor position (mouse back)' })
+map('n', '<X2Mouse>', '<C-i>', { desc = 'Next cursor position (mouse forward)' })
 map('n', '<LeftMouse>', function()
   local mouse = vim.fn.getmousepos()
   if mouse.winid == vim.api.nvim_get_current_win()
@@ -73,6 +75,13 @@ end, { expr = true, desc = 'Save cursor position before clicking another line' }
 -- Buffer management
 map('n', '<Leader>bd',   ':bdelete<CR>')
 map('n', '<Leader>bD',   ':bdelete!<CR>')
+map('n', '<Leader>ba', '<Cmd>%bdelete<CR>', { silent = true, desc = 'Close all buffers' })
+
+-- Native diff commands also work in the editor launched by Git mergetool.
+map('n', '<Leader>gR', function() require('config.git-diff').take('REMOTE') end,
+  { desc = 'Accept REMOTE diff block' })
+map('n', '<Leader>gL', function() require('config.git-diff').take('LOCAL') end,
+  { desc = 'Accept LOCAL/HEAD diff block' })
 map('n', '<Leader><F4>', ':bw<CR>')
 
 -- Faster scrolling

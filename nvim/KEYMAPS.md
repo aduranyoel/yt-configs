@@ -8,13 +8,15 @@
 | --- | --- |
 | `Space e` o `:tree` | Abrir o cerrar el árbol |
 | `Space E` | Revelar el archivo actual en el árbol |
-| `Enter`, `a` en el árbol | Abrir o crear |
+| Arrastrar el borde, `Space h` / `Space l` en el árbol o `:NvimTreeResize 45` | Cambiar el ancho del explorador; se recuerda entre aperturas y reinicios |
+| `Enter` en el árbol | Abrir el archivo y mantener el explorador abierto |
+| `a` en el árbol | Crear un archivo o carpeta |
 | `r` o `u` en el árbol | Renombrar o editar la ruta completa para mover; actualizar referencias si el LSP lo admite |
 | `U` en el árbol | Activar o desactivar el filtro de carpetas |
 | `g?` en el árbol | Ver los atajos del árbol |
-| `Space p` o `Space fs` | Encontrar un archivo con Telescope |
-| `Space rg` | Buscar texto en el proyecto con Telescope |
-| `Space P` | Buscar la palabra actual o la selección visual de una línea |
+| `Space p` o `Space fs` | Encontrar un archivo con Telescope, incluidas las carpetas ocultas |
+| `Space rg` | Buscar texto en el proyecto, incluidas las carpetas ocultas |
+| `Space P` | Buscar la palabra actual o la selección visual de una línea, incluidas las carpetas ocultas |
 | `Space n` | Limpiar el resaltado de búsqueda y de referencias |
 | `Space s` | Escribir dos caracteres y saltar con EasyMotion |
 | `Space rf` | Buscar y reemplazar en el archivo actual con vista previa y confirmación |
@@ -51,12 +53,18 @@
 | `Space ef` | Aplicar correcciones automáticas de ESLint |
 | `[g`, `]g` | Ir al diagnóstico anterior y siguiente |
 | `Space dd` | Ver el diagnóstico bajo el cursor |
-| `Ctrl+x Ctrl+o` o `Alt+Space` | Pedir completado LSP en modo insertar |
+| `Ctrl+L` o `Ctrl+x Ctrl+o` | Pedir completado LSP en modo insertar |
 | `Space uh` | Mostrar u ocultar las anotaciones de tipos y parámetros del LSP |
 | `Tab`, `Shift+Tab` | Recorrer sugerencias o campos de un snippet |
 | `Enter` o `Ctrl+y` | Aceptar la sugerencia seleccionada |
 | `Alt+l` | Aceptar la sugerencia en línea si Copilot está activado |
 | `:LspTypescriptSourceAction` | Ver acciones sobre todo el archivo de TypeScript o JavaScript |
+| `:LspPyrightSetPythonPath /ruta/al/python` | Cambiar el intérprete Python usado por Pyright |
+| `:LspPyrightOrganizeImports` | Organizar imports del archivo Python |
+
+Python, Go, Lua, Markdown/MDX, JSON/JSONC y Bash usan los mismos atajos de completado (`Ctrl+L`), navegación (`gd`, `grr`), renombrado (`Space rn`) y acciones (`Space a`) cuando el servidor ofrece esa función. `Space f` aplica formato manual con Ruff, goimports, StyLua, Prettier o shfmt según el archivo. Guardar no formatea.
+
+Angular, Angular Universal/SSR, Vue 3 y Next.js usan estos mismos atajos. En Angular, `gd` también navega de una referencia del template a su componente; en Vue, entre template y script. `Space f` formatea con Prettier el archivo o la selección, con el parser de Angular para sus templates. `Ctrl+\` abre la terminal para ejecutar el script de desarrollo del proyecto.
 
 ## Multicursor y edición
 
@@ -68,8 +76,12 @@
 | `Space C` con selecciones de Visual Multi | Convertir todas las selecciones con `c` para camelCase, `s` para snake_case o `t` para Title Case |
 | `Ctrl+n` | Seleccionar la siguiente coincidencia en modo normal o visual |
 | `\\A` | Seleccionar todas las coincidencias en modo normal o visual |
-| `Space mk` o `Ctrl+↑` | Agregar un cursor arriba |
-| `Space mj` o `Ctrl+↓` | Agregar un cursor abajo |
+| `Space mk` o `Ctrl+Shift+Command/Super+↑` | Agregar un cursor arriba |
+| `Space mj` o `Ctrl+Shift+Command/Super+↓` | Agregar un cursor abajo |
+| `Option+Shift+clic izquierdo` en macOS / `Alt+Shift+clic izquierdo` en Linux/Windows | Iniciar Visual Multi o agregar un cursor donde hagas clic, en modo normal |
+| `w`, `e`, `b`, `h`, `l` con Visual Multi activo | Mover todos los cursores; en modo selección, extender todas las selecciones |
+| `Tab` con Visual Multi activo, en modo normal | Alternar entre cursores y selecciones múltiples |
+| `siw` con Visual Multi activo | Seleccionar la palabra completa bajo cada cursor |
 | `c` con regiones activas | Reemplazar las coincidencias seleccionadas |
 | `Esc` | Salir de Visual Multi. En modo insertar, presionalo dos veces |
 | `gcc` o `Ctrl+/` | Comentar o descomentar la línea |
@@ -78,6 +90,10 @@
 | `Ctrl+c` en modo visual | Copiar al portapapeles |
 | `Space ;` | Agregar punto y coma al final de la línea |
 
+`Command` corresponde a `⌘` en macOS y `Super` a la tecla Windows en Linux/Windows. La combinación requiere que el terminal envíe esos modificadores a Neovim; si el terminal o el sistema la intercepta, usá `Space mk` / `Space mj`.
+
+Para `Option+Shift+clic` en cmux/Ghostty, configurá `mouse-shift-capture = always` en `~/.config/ghostty/config` y aplicalo desde **cmux → Reload Configuration**. Usalo en modo normal, después de `Esc`.
+
 ## Historial del cursor
 
 | Atajo | Acción |
@@ -85,6 +101,8 @@
 | Clic izquierdo en otra línea en modo normal | Registrar la posición anterior en la ventana de edición activa |
 | `Space -` o `Ctrl+o` | Volver a la posición anterior |
 | `Space =` | Avanzar en el historial |
+| Botón lateral Atrás del mouse (`X1Mouse`) | Volver a la posición anterior, en modo normal |
+| Botón lateral Adelante del mouse (`X2Mouse`) | Avanzar en el historial, en modo normal |
 | `:jumps` | Ver el historial de la ventana actual |
 
 ## Macros
@@ -101,16 +119,49 @@
 | --- | --- |
 | `Space w`, `Space q`, `Space Q` | Guardar, cerrar la ventana o cerrarla descartando cambios |
 | `Tab`, `Shift+Tab` en modo normal | Siguiente buffer y buffer anterior |
-| Clic en el nombre o en `×` en la barra superior | Abrir o cerrar el archivo |
 | Clic en `×` en la cabecera de un split | Cerrar ese split |
 | `Alt+→`, `Alt+←` | Siguiente buffer y buffer anterior |
 | `Space bd`, `Space bD`, `Space F4` | Cerrar, forzar el cierre o eliminar el buffer |
+| `Space ba` | Cerrar todos los buffers con `:%bd`, sin forzar cambios sin guardar |
 | `gt`, `gT` | Pestaña siguiente y anterior |
 | `:tabnew`, `:tabclose` | Crear y cerrar la pestaña actual |
 | `Space ur` o `:e!` | Recargar el archivo desde disco y descartar los cambios sin guardar |
 | `Space L` | Abrir el panel de plugins de Lazy |
 | `Ctrl+j`, `Ctrl+k` | Desplazar la ventana diez líneas abajo y arriba |
 | `Space h`, `Space l` | Reducir y ampliar el ancho de la ventana |
+
+## Sesiones y tmux
+
+Las sesiones se guardan al salir y se restauran al iniciar `nvim` o `nvim .` desde el mismo directorio. Guardá los cambios de los archivos antes de cerrar Neovim. La `S` de estos atajos es mayúscula.
+
+`Space S` es un prefijo: requiere la siguiente tecla (`r`, `s`, `l` o `d`). `Space s`, con minúscula, activa el salto de EasyMotion.
+
+| Atajo | Acción |
+| --- | --- |
+| `Space Sr` | Restaurar la sesión del directorio actual |
+| `Space Ss` | Elegir una sesión guardada con Telescope |
+| `Space Sl` | Restaurar la última sesión guardada |
+| `Space Sd` | Desactivar el guardado de la sesión hasta cerrar Neovim |
+| `Space td` | Desconectar tmux conservando Neovim y sus buffers en ejecución |
+| `Ctrl+b` y después `d`, dentro de tmux | Desconectar con el atajo predeterminado de tmux |
+
+## Bases de datos
+
+El cliente se carga solamente al usar `Space D`, `Space df` o sus comandos. Abrir un SQL normal no lo carga. Los atajos de consulta requieren una conexión asignada.
+
+| Atajo | Acción |
+| --- | --- |
+| `Space D` | Abrir o cerrar Dadbod UI; `D` mayúscula |
+| `A` en el panel o `:DBUIAddConnection` | Agregar una conexión |
+| `Enter` u `o` en el panel | Conectar, expandir o abrir la opción seleccionada; **New query** crea una consulta |
+| `Space df` desde un SQL | Asignar una conexión al buffer o revelarlo en el panel |
+| `Space de` en modo normal o visual | Ejecutar la consulta completa o la selección |
+| `Space dw` en una consulta temporal | Guardar una consulta reutilizable; escribir el nombre con `.sql` |
+| `Space dp` | Editar los parámetros de la consulta |
+| `Ctrl+L` en una consulta vinculada, modo insertar | Completar tablas y columnas de la conexión |
+| `Tab`, `Shift+Tab`, `Enter` en el menú | Recorrer y aceptar las sugerencias |
+
+Guardar no ejecuta SQL ni formatea. Usá `Space de` para ejecutar y `Space f` para formatear manualmente.
 
 ## Git y terminal
 
@@ -123,6 +174,8 @@
 | `Space gd` | Comparar el archivo actual con HEAD |
 | `Space gf` | Formatear los bloques modificados sin stage del archivo actual |
 | `Space gD` | Preguntar la rama y comparar el archivo actual con ella |
+| `Space gR` en el archivo de trabajo del diff | Aceptar el bloque actual de REMOTE (etapa 3 en Fugitive) |
+| `Space gL` en el archivo de trabajo del diff | Aceptar el bloque actual de LOCAL/HEAD (etapa 2 en Fugitive) |
 | `Space gc` | Crear un commit con los cambios agregados al índice |
 | `Space gH` | Ver el historial del archivo actual |
 | `s`, `u`, `=`, `cc` en el estado de Git | Agregar al índice, sacar del índice, mostrar diff y abrir el editor de commit |

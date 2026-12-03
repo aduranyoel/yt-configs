@@ -101,7 +101,7 @@ function M.setup()
 
       if client:supports_method('textDocument/completion', event.buf) then
         vim.lsp.completion.enable(true, client.id, event.buf, { autotrigger = true })
-        map('i', '<M-Space>', vim.lsp.completion.get, 'Show LSP completions')
+        map('i', '<C-l>', '<C-x><C-o>', 'Show buffer completions')
       end
       if client.name == 'jdtls' or client:supports_method('textDocument/inlayHint', event.buf) then
         local buffer = { bufnr = event.buf }

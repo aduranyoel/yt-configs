@@ -90,7 +90,7 @@ return {
       local navic = require('nvim-navic')
       local auxiliary = {
         'NvimTree', 'TelescopePrompt', 'TelescopeResults', 'TelescopePreview',
-        'lazy', 'mason', 'qf', 'help', 'fugitive', 'grug-far', 'toggleterm',
+        'lazy', 'mason', 'qf', 'help', 'fugitive', 'grug-far', 'toggleterm', 'dbui', 'dbout',
       }
       return {
         options = {
@@ -106,11 +106,11 @@ return {
             { 'mode', fmt = function(mode) return mode:sub(1, 1) end, icon = '',
               separator = { left = '', right = '' } },
           },
-          lualine_b = {
-            { 'filename', path = 1, shorting_target = 26, fmt = file_icon },
-            { git_branch, icon = '', color = 'Constant' },
-          },
+          lualine_b = {},
           lualine_c = {
+            -- Lualine places %< at the start of section c: trim the path first.
+            { 'filename', path = 1, shorting_target = 0, fmt = file_icon },
+            { git_branch, icon = '', color = 'Constant' },
             { function() return navic.get_location() end,
               cond = function() return vim.o.columns >= 105 and navic.is_available() end },
           },

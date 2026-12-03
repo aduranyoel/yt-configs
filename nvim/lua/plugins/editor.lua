@@ -83,7 +83,9 @@ return {
       require('nvim-treesitter.configs').setup({
         ensure_installed = {
           'javascript', 'typescript', 'tsx', 'html', 'css', 'json', 'java', 'sql',
-          'lua', 'vim', 'vimdoc', 'bash', 'markdown',
+          'python', 'go', 'gomod', 'gosum', 'gowork', 'gotmpl',
+          'lua', 'vim', 'vimdoc', 'bash', 'markdown', 'markdown_inline',
+          'angular', 'vue', 'scss',
         },
         highlight = { enable = true },
         indent = { enable = true },
@@ -97,7 +99,7 @@ return {
     opts = {
       indent = { char = '│' },
       scope = { show_start = false, show_end = false },
-      exclude = { filetypes = { 'NvimTree', 'TelescopePrompt', 'grug-far', 'lazy', 'mason' } },
+      exclude = { filetypes = { 'NvimTree', 'TelescopePrompt', 'grug-far', 'lazy', 'mason', 'dbui', 'dbout' } },
     },
   },
   {
@@ -135,12 +137,16 @@ return {
     init = function()
       vim.g.VM_maps = vim.tbl_extend('force', vim.g.VM_maps or {}, {
         ['Case Conversion Menu'] = '<Leader>C',
+        ['Add Cursor Up'] = '<C-S-D-Up>',
+        ['Add Cursor Down'] = '<C-S-D-Down>',
+        ['Mouse Cursor'] = '<M-S-LeftMouse>',
       })
     end,
     keys = {
       { '<C-n>', mode = { 'n', 'x' }, desc = 'Select next occurrence' },
-      { '<C-Up>', desc = 'Add cursor above' },
-      { '<C-Down>', desc = 'Add cursor below' },
+      { '<C-S-D-Up>', desc = 'Add cursor above' },
+      { '<C-S-D-Down>', desc = 'Add cursor below' },
+      { '<M-S-LeftMouse>', '<Plug>(VM-Mouse-Cursor)', desc = 'Add cursor at mouse click' },
       { '<Leader>mk', '<Plug>(VM-Add-Cursor-Up)', desc = 'Add cursor above' },
       { '<Leader>mj', '<Plug>(VM-Add-Cursor-Down)', desc = 'Add cursor below' },
       { [[\\A]], mode = { 'n', 'x' }, desc = 'Select all occurrences' },

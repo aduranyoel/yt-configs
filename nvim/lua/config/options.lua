@@ -31,6 +31,7 @@ opt.showmatch  = true
 
 opt.termguicolors = true
 opt.laststatus    = 3      -- global statusline
+opt.showtabline   = 0      -- bufferline is disabled; also hide the native tab bar
 opt.statusline    = "%<%f %h%m%r%q%=%{exists('b:gitsigns_blame_line_dict') ? b:gitsigns_blame_line . '  ' : ''}%l:%c %P "
 opt.showmode      = true
 opt.showcmd       = true
