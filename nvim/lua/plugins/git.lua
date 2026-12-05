@@ -125,7 +125,34 @@ return {
       { '<Leader>gd', '<Cmd>Gdiffsplit HEAD<CR>', desc = 'Diff current file against HEAD' },
       { '<Leader>gD', compare_branch, desc = 'Diff current file against another branch' },
       { '<Leader>gc', '<Cmd>Git commit<CR>', desc = 'Create Git commit' },
-      { '<Leader>gH', '<Cmd>Git log --oneline -- %<CR>', desc = 'Git history for current file' },
+    },
+  },
+  {
+    'sindrets/diffview.nvim',
+    dependencies = { 'nvim-tree/nvim-web-devicons' },
+    cmd = {
+      'DiffviewOpen', 'DiffviewFileHistory', 'DiffviewClose',
+      'DiffviewToggleFiles', 'DiffviewFocusFiles', 'DiffviewRefresh',
+    },
+    keys = {
+      { '<Leader>gH', '<Cmd>DiffviewFileHistory %<CR>', desc = 'Git file history with diffs' },
+      { '<Leader>gH', ':DiffviewFileHistory<CR>', mode = 'x', desc = 'Git history for selected lines' },
+    },
+    opts = {
+      keymaps = {
+        view = {
+          { 'n', 'q', '<Cmd>DiffviewClose<CR>', { desc = 'Close Diffview' } },
+          { 'n', '<Esc>', '<Cmd>DiffviewClose<CR>', { desc = 'Close Diffview' } },
+        },
+        file_panel = {
+          { 'n', 'q', '<Cmd>DiffviewClose<CR>', { desc = 'Close Diffview' } },
+          { 'n', '<Esc>', '<Cmd>DiffviewClose<CR>', { desc = 'Close Diffview' } },
+        },
+        file_history_panel = {
+          { 'n', 'q', '<Cmd>DiffviewClose<CR>', { desc = 'Close Diffview' } },
+          { 'n', '<Esc>', '<Cmd>DiffviewClose<CR>', { desc = 'Close Diffview' } },
+        },
+      },
     },
   },
   {

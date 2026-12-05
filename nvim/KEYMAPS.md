@@ -34,6 +34,7 @@
 | Atajo | Acción |
 | --- | --- |
 | `gd`, `gy`, `gi` | Ir a la definición, tipo e implementación |
+| `Ctrl+clic izquierdo` sobre un símbolo, en modo normal | Ir a su definición con la navegación nativa de tags/LSP |
 | `grr` | Buscar referencias en Telescope con vista previa del archivo |
 | `Space rh` | Resaltar las referencias del símbolo en el archivo actual |
 | `Enter` o `Esc` en el panel de referencias | Ir a la referencia elegida o cerrar el panel |
@@ -92,7 +93,7 @@ Angular, Angular Universal/SSR, Vue 3 y Next.js usan estos mismos atajos. En Ang
 
 `Command` corresponde a `⌘` en macOS y `Super` a la tecla Windows en Linux/Windows. La combinación requiere que el terminal envíe esos modificadores a Neovim; si el terminal o el sistema la intercepta, usá `Space mk` / `Space mj`.
 
-Para `Option+Shift+clic` en cmux/Ghostty, configurá `mouse-shift-capture = always` en `~/.config/ghostty/config` y aplicalo desde **cmux → Reload Configuration**. Usalo en modo normal, después de `Esc`.
+Para `Option/Alt+Shift+clic` en cmux/Ghostty, configurá `mouse-shift-capture = always` en `~/.config/ghostty/config`. En cmux aplicalo desde **cmux → Reload Configuration**; en Ghostty para Linux, usá la acción **Reload Config**. Usalo en modo normal, después de `Esc`. `Ctrl+clic` conserva la navegación a la definición.
 
 ## Historial del cursor
 
@@ -103,7 +104,10 @@ Para `Option+Shift+clic` en cmux/Ghostty, configurá `mouse-shift-capture = alwa
 | `Space =` | Avanzar en el historial |
 | Botón lateral Atrás del mouse (`X1Mouse`) | Volver a la posición anterior, en modo normal |
 | Botón lateral Adelante del mouse (`X2Mouse`) | Avanzar en el historial, en modo normal |
+| `F18` / `F19` | Retroceder / avanzar; destinos opcionales para remapear los botones laterales en cmux |
 | `:jumps` | Ver el historial de la ventana actual |
+
+cmux 0.65.2 no reenvía los botones laterales. Para usarlos, configurá un perfil exclusivo de cmux en una app como LinearMouse: **Atrás → F18**, **Adelante → F19**. Los mapeos nativos `X1Mouse` / `X2Mouse` siguen disponibles para Ghostty en Linux.
 
 ## Macros
 
@@ -177,7 +181,15 @@ Guardar no ejecuta SQL ni formatea. Usá `Space de` para ejecutar y `Space f` pa
 | `Space gR` en el archivo de trabajo del diff | Aceptar el bloque actual de REMOTE (etapa 3 en Fugitive) |
 | `Space gL` en el archivo de trabajo del diff | Aceptar el bloque actual de LOCAL/HEAD (etapa 2 en Fugitive) |
 | `Space gc` | Crear un commit con los cambios agregados al índice |
-| `Space gH` | Ver el historial del archivo actual |
+| `Space gH` | Abrir el historial del archivo actual en Diffview, con commits y diff lado a lado |
+| `Space gH` en modo visual | Ver el historial de las líneas seleccionadas |
+| `j` / `k` y `Enter` en el historial de Diffview | Recorrer entradas y mostrar el diff de la elegida |
+| `Tab` / `Shift+Tab` en Diffview | Mostrar el diff de la entrada siguiente / anterior |
+| `L` en el historial de Diffview | Ver los detalles del commit |
+| `g!` en el historial de Diffview | Abrir los filtros del historial, como autor y mensaje |
+| `gf` en Diffview | Abrir el archivo de trabajo en la pestaña de edición anterior |
+| `q` / `Esc` en los paneles principales de Diffview | Cerrar Diffview y volver al editor |
+| `g?` en Diffview | Mostrar la ayuda de los atajos del panel actual |
 | `s`, `u`, `=`, `cc` en el estado de Git | Agregar al índice, sacar del índice, mostrar diff y abrir el editor de commit |
 | `[c`, `]c` | Ir al bloque de cambios anterior y siguiente |
 | `Space gb` | Mostrar u ocultar el autor y la fecha del cambio de la línea actual en la barra de estado |

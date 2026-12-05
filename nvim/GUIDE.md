@@ -106,6 +106,12 @@ En modo normal, al hacer clic en otra línea de la ventana de edición activa se
 
 Los botones laterales **Atrás** y **Adelante** del mouse recorren el mismo historial en modo normal, conservando los atajos de teclado. Neovim los recibe como `X1Mouse` y `X2Mouse`; el terminal y el software del mouse deben enviarlos a la aplicación en vez de usarlos para sus propias acciones.
 
+En **cmux 0.65.2**, los botones laterales no se reenvían al terminal: su implementación de `otherMouseDown` / `otherMouseUp` solo entrega el botón central. La opción `mouse-shift-capture` controla el modificador Shift y no habilita estos botones. Esto se puede comprobar con `:lua print(vim.fn.keytrans(vim.fn.getcharstr()))`: si no aparece nada al pulsar un botón lateral, usá `Esc` para salir de la espera.
+
+Para conservar cmux, podés usar [LinearMouse](https://linearmouse.app/es-ES/) u otra app que permita remapear botones por aplicación. Creá un perfil solo para **cmux** (`com.cmuxterm.app`) y asigná **Atrás → F18** y **Adelante → F19** como acciones de teclado. Neovim ya tiene esos dos alias para recorrer el historial en modo normal; reinicialo o ejecutá `:luafile ~/.config/nvim/lua/config/keymaps.lua` para cargarlos. El remapeador requiere el permiso de Accesibilidad de macOS para convertir los clics en teclas. Los demás programas conservan sus botones originales al limitar el perfil a cmux.
+
+Los alias usan teclas de función para evitar que el avance se confunda con `Tab`, que en esta configuración cambia de buffer. En Ghostty para Linux siguen funcionando directamente `X1Mouse` / `X2Mouse`, sin remapeador.
+
 ### Buffers, ventanas y pestañas
 
 La barra superior de buffers está desactivada. Bufferline conserva su configuración y su instalación: para reactivarlo, cambiá `cond = false` por `cond = true` en `lua/plugins/ui.lua` y reiniciá Neovim. Al reactivarlo, muestra los archivos abiertos y permite cambiar de archivo con un clic o cerrarlo con `×`; `●` indica cambios sin guardar.
@@ -229,13 +235,15 @@ Al agregar cursores verticalmente, Visual Multi empieza en modo cursor: `w`, `e`
 
 Para agregar cursores con el mouse, usá `Option+Shift+clic izquierdo` en macOS o `Alt+Shift+clic izquierdo` en Linux/Windows, desde modo normal. El primer clic inicia Visual Multi en esa posición y los siguientes agregan cursores donde hagas clic. Después podés usar `w` para moverlos, `Tab` y `e` para seleccionar hasta el final de la palabra y `c` para reemplazar las selecciones. El terminal debe enviar los modificadores a Neovim. El plugin también se carga bajo demanda al usar este atajo.
 
+`Ctrl+clic izquierdo` sobre un símbolo conserva la navegación nativa a su definición mediante tags/LSP, en modo normal. Para volver, usá `Space -`. Si el sistema intercepta el atajo de multicursor, podés usar `Space mj` / `Space mk` para agregar cursores abajo o arriba.
+
 En cmux/Ghostty, habilitá el envío de `Shift+clic` a las aplicaciones con esta opción en `~/.config/ghostty/config`:
 
 ```ini
 mouse-shift-capture = always
 ```
 
-Después, en cmux elegí **cmux → Reload Configuration**. También podés ejecutar `cmux reload-config` desde una terminal dentro de cmux. Por defecto, Ghostty reserva `Shift+clic` para su propia selección de texto; con esta opción las aplicaciones que capturan el mouse, como Neovim, reciben la combinación. El atajo de multicursor se usa después de pulsar `Esc`, en modo normal.
+Después, en cmux elegí **cmux → Reload Configuration**. También podés ejecutar `cmux reload-config` desde una terminal dentro de cmux. Si usás Ghostty directamente en Linux, agregá la opción en ese equipo y aplicala con la acción **Reload Config** de Ghostty. Por defecto, Ghostty reserva `Shift+clic` para su propia selección de texto; con esta opción las aplicaciones que capturan el mouse, como Neovim, reciben la combinación. El atajo de multicursor se usa después de pulsar `Esc`, en modo normal.
 
 Para seleccionar la palabra completa bajo cada cursor, usá `siw` (las tres teclas en secuencia). Después, `c` y el texto nuevo reemplazan todas las selecciones; `Esc` termina la inserción y otro `Esc` sale del multicursor. Usá `Tab` para extender selecciones en Visual Multi: `v` entra en el modo visual normal sobre el cursor activo.
 
@@ -249,7 +257,15 @@ La fila seleccionada usa un fondo gris azulado oscuro para mantener el contraste
 
 En el panel de archivos de LazyGit, `e` oculta la ventana de LazyGit y abre el archivo seleccionado como buffer en la ventana principal de Neovim. Desde el diff, también conserva la línea seleccionada. Volvé a LazyGit con `Space G`. `o` usa la aplicación asociada del sistema operativo.
 
-Usá `:Git` para abrir Fugitive, `Space gd` para comparar el archivo actual con HEAD y `Space gH` para ver su historial. Podés ejecutar `:Git pull` y `:Git push` desde el editor. Para navegar los bloques de cambios en el archivo, usá `[c` y `]c` con Gitsigns.
+Usá `:Git` para abrir Fugitive y `Space gd` para comparar el archivo actual con HEAD. Podés ejecutar `:Git pull` y `:Git push` desde el editor. Para navegar los bloques de cambios en el archivo, usá `[c` y `]c` con Gitsigns.
+
+`Space gH` abre el historial del archivo actual con [Diffview.nvim](https://github.com/sindrets/diffview.nvim). Se muestra en una pestaña de revisión separada, con la lista de commits abajo y el antes y después del cambio lado a lado. El historial de un archivo sigue sus renombres. Diffview se carga únicamente al usar un atajo o comando suyo.
+
+En la lista, usá `j` / `k` y `Enter` para elegir el cambio que querés ver; `Tab` / `Shift+Tab` recorren los diffs directamente. `L` muestra los detalles del commit y `g!` abre las opciones para filtrar, por ejemplo, por autor o mensaje. En ese panel de opciones, `q` vuelve al historial. `g?` muestra la ayuda del panel actual. Podés moverte entre la lista y los dos lados del diff con `Ctrl+w` seguido de `h`, `j`, `k`, `l` o `w`.
+
+`q` o `Esc` en la lista principal o en cualquiera de los dos lados del diff cierran la vista y vuelven a tu edición. También podés ejecutar `:DiffviewClose`. Las revisiones históricas se muestran como buffers de solo lectura. `gf` abre el archivo de trabajo en la pestaña de edición anterior; la revisión queda disponible hasta que la cierres.
+
+Para investigar solo una parte del archivo, seleccioná las líneas con `V` y los movimientos de cursor y pulsá `Space gH`: se muestra la evolución de ese rango. Desde la línea de comandos también están disponibles `:DiffviewFileHistory %` para el archivo actual, `:DiffviewFileHistory` para el repositorio y `:DiffviewOpen` para revisar los cambios locales.
 
 `Space gf` formatea los bloques con cambios sin stage del archivo actual. Los cambios que solo están staged quedan fuera de esta comparación.
 
